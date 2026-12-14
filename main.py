@@ -10,7 +10,6 @@ SEND_INTERVAL = 1.0
 streamInfo = 0
 
 buzzer_state = "OFF"
-EXPECTED_PIN = 1234
 
 ser = serial.Serial(PORT, BAUD_RATE, timeout=0.1, write_timeout=1)
 last_sent = 0.0
@@ -41,22 +40,7 @@ try:
                             print(f"[BUZZER] Turned {buzzer_state}")
                             send_json({"BUZZ_STATUS": buzzer_state})
                         else:
-                            send_json({"error": "Invalid BUZZ value"})
-
-                    elif "PIN" in data:
-                        received_pin = data["PIN"]
-                        try:
-                            is_valid = int(received_pin) == EXPECTED_PIN
-                        except (ValueError, TypeError):
-                            is_valid = False
-
-                        if is_valid:
-                            print("[AUTH] PIN verified! Access granted.")
-                            send_json({"PIN_STATUS": "AUTHORISED"})
-                            streamInfo = 1
-                        else:
-                            print(f"[AUTH] Invalid PIN received: {received_pin}")
-                            send_json({"PIN_STATUS": "UNAUTHORISED"})
+                            send_json({"error": "Invalid BUZZ value"}) 
 
                     else:
                         print(f"Unknown JSON command: {data}")
@@ -65,12 +49,12 @@ try:
                     print(f"Invalid JSON received: {raw_line}")
 
         now = time.monotonic()
-        if streamInfo == 1 and now - last_sent >= SEND_INTERVAL:
+        if now - last_sent >= SEND_INTERVAL:
             telemetry = {
                 "mq2": random.randint(20, 100),
-                "rh": random.randint(60, 70),
-                "temp": random.randint(30, 33),
-                "soil_moisture": random.randint(50, 60)
+                "rh": random.uniform(60, 70),
+                "temp": random.uniform(30, 33),
+                "soil_moisture": random.uniform(50, 60)
             }
             send_json(telemetry)
             last_sent = now
